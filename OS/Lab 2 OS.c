@@ -33,9 +33,8 @@ static int set_nonblocking(int fd)
 
 static bool temporary_error(int error)
 {
-    return error == EINTR || error == EAGAIN || error == EWOULDBLOCK;
+    return error == EAGAIN || error == EWOULDBLOCK;
 }
-
 int main(void)
 {
     const int port = 6767;
