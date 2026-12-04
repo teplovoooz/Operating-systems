@@ -10,7 +10,6 @@ exec 9>>.lock || exit 1
 while [ "$stopping" -eq 0 ]; do
     sequence=$((sequence + 1))
 
-    # Поиск свободного имени и запись файла под одной блокировкой.
     flock -x 9 || exit 1
     slot=1
     while :; do
@@ -36,7 +35,6 @@ while [ "$stopping" -eq 0 ]; do
         sleep 1
     fi
 
-    # Во время поиска свободного имени набор занятых имён не меняется.
     flock -x 9 || exit 1
     rm -f "$file" || exit 1
     flock -u 9 || exit 1
