@@ -169,7 +169,6 @@ static int equal_content(const char *a, const char *b)
     return equal;
 }
 
-/* Сначала создаём временную ссылку, затем заменяем имя дубликата. */
 static int replace_file(const char *source, const char *target)
 {
     const char *slash = strrchr(target, '/');
