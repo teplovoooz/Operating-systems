@@ -83,7 +83,12 @@ static int collect(const char *path, const struct stat *info, int type,
         return 1;
 
     if (count == capacity) {
-        size_t next = capacity ? 2 * capacity : 64;
+        size_t next;
+        if (capacity != 0)
+            next = 2 * capacity;
+        else
+            next = 64;
+
         if (next < capacity || next > SIZE_MAX / sizeof *files)
             return report(path, "слишком много файлов");
 
@@ -111,13 +116,25 @@ static int collect(const char *path, const struct stat *info, int type,
 
 static int compare_keys(const struct file *a, const struct file *b)
 {
-    if (a->info.st_dev != b->info.st_dev)
-        return a->info.st_dev < b->info.st_dev ? -1 : 1;
+    if (a->info.st_dev != b->info.st_dev) {
+        if (a->info.st_dev < b->info.st_dev)
+            return -1;
+        else
+            return 1;
+    }
 
-    if (a->info.st_size != b->info.st_size)
-        return a->info.st_size < b->info.st_size ? -1 : 1;
+    if (a->info.st_size != b->info.st_size) {
+        if (a->info.st_size < b->info.st_size)
+            return -1;
+        else
+            return 1;
+    }
 
-    return (a->hash > b->hash) - (a->hash < b->hash);
+    if (a->hash > b->hash)
+        return 1;
+    if (a->hash < b->hash)
+        return -1;
+    return 0;
 }
 
 static int compare_files(const void *left, const void *right)
@@ -126,7 +143,10 @@ static int compare_files(const void *left, const void *right)
     const struct file *b = right;
     int order = compare_keys(a, b);
 
-    return order ? order : strcmp(a->path, b->path);
+    if (order != 0)
+        return order;
+    else
+        return strcmp(a->path, b->path);
 }
 
 static int equal_content(const char *a, const char *b)
@@ -152,7 +172,10 @@ static int equal_content(const char *a, const char *b)
         size_t m = fread(right, 1, sizeof right, second);
 
         if (ferror(first) || ferror(second)) {
-            report(ferror(first) ? a : b, "ошибка чтения");
+            if (ferror(first))
+                report(a, "ошибка чтения");
+            else
+                report(b, "ошибка чтения");
             equal = -1;
             break;
         }
@@ -170,7 +193,11 @@ static int equal_content(const char *a, const char *b)
 static int replace_file(const char *source, const char *target)
 {
     const char *slash = strrchr(target, '/');
-    size_t prefix = slash ? (size_t)(slash - target + 1) : 0;
+    size_t prefix;
+    if (slash)
+        prefix = (size_t)(slash - target + 1);
+    else
+        prefix = 0;
     char suffix[] = ".hardlinks-XXXXXX";
 
     char *tmp = malloc(prefix + sizeof suffix + sizeof "/ref");
@@ -282,5 +309,9 @@ int main(int argc, char **argv)
         free(files[i].path);
 
     free(files);
-    return result ? EXIT_FAILURE : EXIT_SUCCESS;
+
+    if (result != 0)
+        return EXIT_FAILURE;
+    else
+        return EXIT_SUCCESS;
 }
