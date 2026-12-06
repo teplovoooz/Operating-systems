@@ -173,36 +173,36 @@ static int replace_file(const char *source, const char *target)
     size_t prefix = slash ? (size_t)(slash - target + 1) : 0;
     char suffix[] = ".hardlinks-XXXXXX";
 
-    char *temp = malloc(prefix + sizeof suffix + sizeof "/ref");
-    if (!temp)
+    char *tmp = malloc(prefix + sizeof suffix + sizeof "/ref");
+    if (!tmp)
         return report(target, strerror(errno));
 
-    memcpy(temp, target, prefix);
-    memcpy(temp + prefix, suffix, sizeof suffix);
+    memcpy(tmp, target, prefix);
+    memcpy(tmp + prefix, suffix, sizeof suffix);
 
-    if (!mkdtemp(temp)) {
+    if (!mkdtemp(tmp)) {
         int failed = report(target, strerror(errno));
-        free(temp);
+        free(tmp);
         return failed;
     }
 
-    size_t end = strlen(temp);
-    memcpy(temp + end, "/ref", sizeof "/ref");
+    size_t end = strlen(tmp);
+    memcpy(tmp + end, "/ref", sizeof "/ref");
 
     int failed = 0;
-    if (link(source, temp) == -1) {
+    if (link(source, tmp) == -1) {
         failed = report(target, strerror(errno));
-    } else if (rename(temp, target) == -1) {
+    } else if (rename(tmp, target) == -1) {
         failed = report(target, strerror(errno));
-        if (unlink(temp) == -1)
-            report(temp, strerror(errno));
+        if (unlink(tmp) == -1)
+            report(tmp, strerror(errno));
     }
 
-    temp[end] = '\0';
-    if (rmdir(temp) == -1)
-        failed = report(temp, strerror(errno));
+    tmp[end] = '\0';
+    if (rmdir(tmp) == -1)
+        failed = report(tmp, strerror(errno));
 
-    free(temp);
+    free(tmp);
     return failed;
 }
 
