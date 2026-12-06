@@ -51,7 +51,6 @@ static int hash_file(const char *path, uint64_t *result)
     uint64_t hash = UINT64_C(14695981039346656037);
     size_t length;
 
-    /* 64-битный хэш FNV-1a. */
     while ((length = fread(buffer, 1, sizeof buffer, stream)) != 0) {
         for (size_t i = 0; i < length; ++i) {
             hash ^= buffer[i];
@@ -130,7 +129,6 @@ static int compare_files(const void *left, const void *right)
     return order ? order : strcmp(a->path, b->path);
 }
 
-/* 1 — одинаковые файлы, 0 — разные, -1 — ошибка чтения. */
 static int equal_content(const char *a, const char *b)
 {
     FILE *first = fopen(a, "rb");
