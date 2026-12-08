@@ -21,7 +21,6 @@ static int tsulab_show(struct seq_file *file, void *unused)
 	time64_to_tm(now, TOMSK_UTC_OFFSET, &tomsk_time);
 	year = tomsk_time.tm_year + 1900;
 
-	/* mktime64 treats the supplied date as UTC. */
 	birthday = mktime64(year, 1, 17, 0, 0, 0) - TOMSK_UTC_OFFSET;
 	if (now > birthday)
 		birthday = mktime64(year + 1, 1, 17, 0, 0, 0) - TOMSK_UTC_OFFSET;
