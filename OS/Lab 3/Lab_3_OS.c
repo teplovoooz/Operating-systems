@@ -9,9 +9,9 @@
 
 #define TOMSK_UTC_OFFSET (7 * 60 * 60)
 
-static struct proc_dir_entry *proc_file;
+static struct proc_dir_entry *birthday_entry;
 
-static int tsulab_show(struct seq_file *file, void *unused)
+static int birthday_show(struct seq_file *output, void *unused)
 {
 	struct tm tomsk_time;
 	time64_t now = ktime_get_real_seconds();
@@ -23,42 +23,47 @@ static int tsulab_show(struct seq_file *file, void *unused)
 
 	birthday = mktime64(year, 1, 17, 0, 0, 0) - TOMSK_UTC_OFFSET;
 	if (now > birthday)
+	{
 		birthday = mktime64(year + 1, 1, 17, 0, 0, 0) - TOMSK_UTC_OFFSET;
+	}
 
-	seq_printf(file, "%lld\n", (long long)(birthday - now));
+	seq_printf(output, "%lld\n", (long long)(birthday - now));
 	return 0;
 }
 
-static int tsulab_open(struct inode *inode, struct file *file)
+static int birthday_open(struct inode *inode, struct file *file)
 {
-	return single_open(file, tsulab_show, NULL);
+	return single_open(file, birthday_show, NULL);
 }
 
-static const struct proc_ops tsulab_ops = {
-	.proc_open = tsulab_open,
+static const struct proc_ops birthday_ops =
+{
+	.proc_open = birthday_open,
 	.proc_read = seq_read,
 	.proc_lseek = seq_lseek,
 	.proc_release = single_release,
 };
 
-static int __init tsulab_init(void)
+static int __init birthday_init(void)
 {
-	proc_file = proc_create("tsulab", 0444, NULL, &tsulab_ops);
-	if (!proc_file)
+	birthday_entry = proc_create("tsulab", 0444, NULL, &birthday_ops);
+	if (!birthday_entry)
+	{
 		return -ENOMEM;
+	}
 
 	pr_info("Welcome to the Tomsk State University\n");
 	return 0;
 }
 
-static void __exit tsulab_exit(void)
+static void __exit birthday_exit(void)
 {
-	proc_remove(proc_file);
+	proc_remove(birthday_entry);
 	pr_info("Tomsk State University forever!\n");
 }
 
-module_init(tsulab_init);
-module_exit(tsulab_exit);
+module_init(birthday_init);
+module_exit(birthday_exit);
 
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Seconds until January 17 in Tomsk");
