@@ -7,7 +7,7 @@
 #include <linux/random.h>
 #include <linux/workqueue.h>
 
-#define JOB_COUNT 4U
+#define JOB_COUNT 20U
 #define MAX_ACTIVE_JOBS 2U
 
 struct lab_job
@@ -49,7 +49,7 @@ static int __init lab4_init(void)
 	for (i = 0; i < JOB_COUNT; i++)
 	{
 		jobs[i].id = i + 1;
-		jobs[i].stages = get_random_u32_inclusive(2, 4);
+		jjobs[i].stages = get_random_u32_inclusive(5, 10);
 		jobs[i].stage_ms = get_random_u32_inclusive(1000, 1800);
 		INIT_WORK(&jobs[i].work, run_job);
 		queue_work(lab_queue, &jobs[i].work);
