@@ -47,7 +47,6 @@ try:
             flush=True
         )
 
-        # Подтверждаем обработку только после вывода результата.
         consumer.commit(message=message, asynchronous=False)
 finally:
     consumer.close()
