@@ -7,6 +7,7 @@
 #include <linux/module.h>
 #include <linux/numa.h>
 #include <linux/string.h>
+#include <asm/cacheflush.h>
 
 #define DEVICE_NAME "zero_blk"
 #define ZERO_SECTORS (16 * 1024 * 1024 / 512)
@@ -24,8 +25,13 @@ static void zero_submit_bio(struct bio *bio)
         return;
     }
 
-    bio_for_each_segment(segment, bio, iter)
-        zero_user(segment.bv_page, segment.bv_offset, segment.bv_len);
+    bio_for_each_segment(segment, bio, iter) {
+        char *page = kmap_local_page(segment.bv_page);
+
+        memset(page + segment.bv_offset, 0, segment.bv_len);
+        kunmap_local(page);
+        flush_dcache_page(segment.bv_page);
+    }
 
     bio_endio(bio);
 }
